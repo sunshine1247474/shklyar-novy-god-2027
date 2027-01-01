@@ -973,7 +973,7 @@
                 לחצו על הכפתור הירוק כדי לפתוח ישירות את השובר האישי שלכם ולממש אותו בכל מקום שמתחשק לכם.
               </p>
               <div class="env-actions">
-                <a href="#" target="_blank" rel="noopener noreferrer" class="btn-buyme" id="link-parents">
+                <a href="#" class="btn-buyme" id="link-parents">
                   🎁 לפתיחת השובר של מישה ומאשה ב BUYME
                 </a>
               </div>
@@ -1003,7 +1003,7 @@
                 לחצו על הכפתור הירוק כדי לפתוח את השובר האישי שלכם ולהתפנק איך שהכי כיף לכם.
               </p>
               <div class="env-actions">
-                <a href="#" target="_blank" rel="noopener noreferrer" class="btn-buyme" id="link-liel_mishel">
+                <a href="#" class="btn-buyme" id="link-liel_mishel">
                   🎁 לפתיחת השובר של ליאל ומישל ב BUYME
                 </a>
               </div>
@@ -1033,7 +1033,7 @@
                 לחץ על הכפתור הירוק לפתיחת השובר שלך ותתפנק בענק.
               </p>
               <div class="env-actions">
-                <a href="#" target="_blank" rel="noopener noreferrer" class="btn-buyme" id="link-ilay">
+                <a href="#" class="btn-buyme" id="link-ilay">
                   🎁 לפתיחת השובר של עילי ב BUYME
                 </a>
               </div>
@@ -1122,10 +1122,10 @@
 
   <script>
     // Zero-plaintext XOR payloads: decryption key travels ONLY inside the private WhatsApp #fragment (never stored in repo or sent to servers)
-    const ENC_LINKS = {"parents": [6, 19, 70, 71, 11, 113, 22, 66, 51, 65, 9, 63, 93, 88, 47, 93, 64, 14, 94, 24, 31, 34, 95, 25, 50, 85, 2, 54, 23, 4, 45, 70, 92, 94, 85, 85, 65, 58, 83, 2, 54], "liel_mishel": [6, 19, 70, 71, 11, 113, 22, 66, 51, 65, 9, 63, 93, 88, 47, 93, 64, 14, 94, 24, 31, 34, 95, 25, 50, 85, 2, 54, 23, 69, 43, 88, 89, 2, 70, 85, 65, 120, 12, 5, 53, 85], "ilay": [6, 19, 70, 71, 11, 113, 22, 66, 51, 65, 9, 63, 93, 88, 47, 93, 64, 14, 94, 24, 31, 34, 95, 25, 50, 85, 2, 54, 23, 64, 122, 11, 12, 14, 88, 89, 14, 62, 83, 88, 100, 12]};
+    const ENC_PACKS = [{"parents": [6, 19, 70, 71, 11, 113, 22, 66, 51, 65, 9, 63, 93, 88, 47, 93, 64, 14, 94, 24, 31, 34, 95, 25, 50, 85, 2, 54, 23, 4, 45, 70, 92, 94, 85, 85, 65, 58, 83, 2, 54], "liel_mishel": [6, 19, 70, 71, 11, 113, 22, 66, 51, 65, 9, 63, 93, 88, 47, 93, 64, 14, 94, 24, 31, 34, 95, 25, 50, 85, 2, 54, 23, 69, 43, 88, 89, 2, 70, 85, 65, 120, 12, 5, 53, 85], "ilay": [6, 19, 70, 71, 11, 113, 22, 66, 51, 65, 9, 63, 93, 88, 47, 93, 64, 14, 94, 24, 31, 34, 95, 25, 50, 85, 2, 54, 23, 64, 122, 11, 12, 14, 88, 89, 14, 62, 83, 88, 100, 12]}, {"parents": [27, 28, 31, 28, 10, 91, 93, 29, 82, 71, 78, 30, 13, 69, 15, 22, 79, 27, 94, 31, 85, 94, 21, 28, 8, 13, 11, 5, 93, 64, 81, 70, 5, 74, 15, 9, 85, 8, 11, 29, 85], "liel_mishel": [27, 28, 31, 28, 10, 91, 93, 29, 82, 71, 78, 30, 13, 69, 15, 22, 79, 27, 94, 31, 85, 94, 21, 28, 8, 13, 11, 5, 93, 1, 87, 88, 0, 22, 28, 9, 85, 74, 84, 26, 86, 81], "ilay": [27, 28, 31, 28, 10, 91, 93, 29, 82, 71, 78, 30, 13, 69, 15, 22, 79, 27, 94, 31, 85, 94, 21, 28, 8, 13, 11, 5, 93, 4, 6, 11, 85, 26, 2, 5, 26, 12, 11, 71, 7, 8]}];
     let activeKey = "";
 
-    function decryptUrl(arr, keyStr) {
+    function tryDecrypt(arr, keyStr) {
       const k = (keyStr || "").trim();
       if (!k || !arr) return "";
       let out = "";
@@ -1133,6 +1133,14 @@
         out += String.fromCharCode(arr[i] ^ k.charCodeAt(i % k.length));
       }
       return out.startsWith("https://buyme.co.il/giftcard/") ? out : "";
+    }
+
+    function decryptForId(id, keyStr) {
+      for (const pack of ENC_PACKS) {
+        const res = tryDecrypt(pack[id], keyStr) || tryDecrypt(pack[id], (keyStr || "").toLowerCase());
+        if (res) return res;
+      }
+      return "";
     }
 
     function getHashKey() {
@@ -1146,12 +1154,12 @@
     }
 
     function hydrateAllLinks(keyStr) {
-      const test = decryptUrl(ENC_LINKS.parents, keyStr);
+      const test = decryptForId("parents", keyStr);
       if (!test) return false;
       activeKey = keyStr;
       try { localStorage.setItem("shklyar_2027_fk", keyStr); } catch (_) {}
-      Object.keys(ENC_LINKS).forEach((id) => {
-        const url = decryptUrl(ENC_LINKS[id], keyStr);
+      ["parents", "liel_mishel", "ilay"].forEach((id) => {
+        const url = decryptForId(id, keyStr);
         const a = document.getElementById("link-" + id);
         if (a && url) {
           a.href = url;
